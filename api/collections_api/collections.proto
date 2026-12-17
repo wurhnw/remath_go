@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package collections.v1;
+
+option go_package = "remath/internal/pb/collections_api";
+
+import "google/api/annotations.proto";
+import "explanations_api/explanations.proto";
+
+// сервис личных подборок студентов
+service CollectionsService {
+
+    // ручное сохранение задания
+    rpc Save(CardKey) returns (Card) {
+        option (google.api.http) = {
+            post: "/collections"
+            body: "*"
+        };
+    }
+
+    // обработка результата проверки знаний
+    rpc CheckResult(ResultRequest) returns (ResultResponse) {
+        option (google.api.http) = {
+            post: "/collections/check-result"
+            body: "*"
+        };
+    }
+
+    // получение подборки студента
+    rpc List(StudentRequest) returns (CardList) {
+        option (google.api.http) = {
+            get: "/collections/{student_id}"
+        };
+    }
+
+    // изменение заметки или статуса
+    rpc Edit(EditRequest) returns (Card) {
+        option (google.api.http) = {
+            patch: "/collections/{student_id}/{task_id}"
+            body: "*"
+        };
+    }
+
+    // удаление задания из подборки
+    rpc Delete(CardKey) returns (Empty) {
+        option (google.api.http) = {
+            delete: "/collections/{student_id}/{task_id}"
+        };
+    }
+
+    // открытие разбора через сервис объяснений
+    rpc OpenExplanation(CardKey) returns (explanations.v1.Explanation) {
+        option (google.api.http) = {
+            get: "/collections/{student_id}/{task_id}/explanation"
+        };
+    }
+}
+
+// карточка определяется парой студент и задание
+message CardKey {
+    int64 student_id = 1;
+    int64 task_id = 2;
+}
+
+// результат проверки ответа студента
+message ResultRequest {
+    int64 student_id = 1;
+    int64 task_id = 2;
+    optional bool is_correct = 3;
+}
+
+// добавлено ли новое задание
+message ResultResponse {
+    bool added = 1;
+}
+
+// запрос личной подборки
+message StudentRequest {
+    int64 student_id = 1;
+}
+
+// список карточек
+message CardList {
+    repeated Card cards = 1;
+}
+
+// изменяем только переданные поля
+message EditRequest {
+    int64 student_id = 1;
+    int64 task_id = 2;
+    optional string note = 3;
+    optional string status = 4;
+}
+
+// информация о сохраненном задании
+message Card {
+    int64 id = 1;
+    int64 student_id = 2;
+    int64 task_id = 3;
+    string note = 4;
+    string status = 5;
+    int32 viewed_version = 6;
+    int32 latest_version = 7;
+    bool has_new_explanation = 8;
+}
+
+// пустой ответ после удаления
+message Empty {}

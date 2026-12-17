@@ -1,0 +1,17 @@
+# сервис личных подборок
+collections:
+  http_addr: ":8081"
+  grpc_addr: ":9090"
+  database_url: "postgres://collections_user:collections_pass@postgres:5432/collections_db?sslmode=disable"
+  explanations_addr: "explanations:9091"
+  kafka_addr: "kafka:9092"
+  kafka_topic: "explanations.changed.v1"
+
+# сервис учебных разборов
+explanations:
+  http_addr: ":8082"
+  grpc_addr: ":9091"
+  database_url: "postgres://explanations_user:explanations_pass@postgres:5432/explanations_db?sslmode=disable"
+  redis_addr: "redis:6379"
+  kafka_addr: "kafka:9092"
+  kafka_topic: "explanations.changed.v1"

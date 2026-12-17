@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package explanations.v1;
+
+option go_package = "remath/internal/pb/explanations_api";
+
+import "google/api/annotations.proto";
+
+// сервис учебных разборов
+service ExplanationsService {
+
+    // публикация первого объяснения
+    rpc Create(PublishRequest) returns (Explanation) {
+        option (google.api.http) = {
+            post: "/explanations"
+            body: "*"
+        };
+    }
+
+    // публикация новой версии объяснения
+    rpc Update(PublishRequest) returns (Explanation) {
+        option (google.api.http) = {
+            put: "/explanations/{task_id}"
+            body: "*"
+        };
+    }
+
+    // внутренний вызов из сервиса подборок
+    rpc GetExplanation(TaskRequest) returns (Explanation);
+}
+
+// данные для создания и обновления разбора
+message PublishRequest {
+    int64 task_id = 1;
+    string text = 2;
+}
+
+// запрос разбора по идентификатору задания
+message TaskRequest {
+    int64 task_id = 1;
+}
+
+// опубликованное объяснение
+message Explanation {
+    int64 task_id = 1;
+    string text = 2;
+    int32 version = 3;
+}

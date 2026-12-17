@@ -1,0 +1,392 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "collections_api/collections.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CollectionsService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/collections": {
+      "post": {
+        "summary": "ручное сохранение задания",
+        "operationId": "CollectionsService_Save",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Card"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CardKey"
+            }
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      }
+    },
+    "/collections/check-result": {
+      "post": {
+        "summary": "обработка результата проверки знаний",
+        "operationId": "CollectionsService_CheckResult",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ResultResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ResultRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      }
+    },
+    "/collections/{student_id}": {
+      "get": {
+        "summary": "получение подборки студента",
+        "operationId": "CollectionsService_List",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CardList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      }
+    },
+    "/collections/{student_id}/{task_id}": {
+      "delete": {
+        "summary": "удаление задания из подборки",
+        "operationId": "CollectionsService_Delete",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Empty"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      },
+      "patch": {
+        "summary": "изменение заметки или статуса",
+        "operationId": "CollectionsService_Edit",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Card"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CollectionsServiceEditBody"
+            }
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      }
+    },
+    "/collections/{student_id}/{task_id}/explanation": {
+      "get": {
+        "summary": "открытие разбора через сервис объяснений",
+        "operationId": "CollectionsService_OpenExplanation",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Explanation"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "CollectionsService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "CollectionsServiceEditBody": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "title": "изменяем только переданные поля"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1Card": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "student_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "note": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "viewed_version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "latest_version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "has_new_explanation": {
+          "type": "boolean"
+        }
+      },
+      "title": "информация о сохраненном задании"
+    },
+    "v1CardKey": {
+      "type": "object",
+      "properties": {
+        "student_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "int64"
+        }
+      },
+      "title": "карточка определяется парой студент и задание"
+    },
+    "v1CardList": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Card"
+          }
+        }
+      },
+      "title": "список карточек"
+    },
+    "v1Empty": {
+      "type": "object",
+      "title": "пустой ответ после удаления"
+    },
+    "v1Explanation": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "text": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "title": "опубликованное объяснение"
+    },
+    "v1ResultRequest": {
+      "type": "object",
+      "properties": {
+        "student_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "is_correct": {
+          "type": "boolean"
+        }
+      },
+      "title": "результат проверки ответа студента"
+    },
+    "v1ResultResponse": {
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "boolean"
+        }
+      },
+      "title": "добавлено ли новое задание"
+    }
+  }
+}

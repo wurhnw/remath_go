@@ -1,0 +1,8 @@
+.tools/
+.gocache/
+bin/
+.env
+coverage*.out
+coverage*.html
+.vscode/
+*.exe
