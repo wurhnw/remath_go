@@ -15,19 +15,22 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-// Run проверяет наличие неотправленных событий каждую секунду
+// каждую секунду проверяем наличие неотправленных публикаций
 func Run(ctx context.Context, db *pgxpool.Pool, w *kafka.Writer) {
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 
 	for {
 		select {
+
+		// завершаем работу при отмене контекста
 		case <-ctx.Done():
 			return
 
 		case <-ticker.C:
 			err := send(ctx, db, w)
 
+			// отсутствие новых публикаций является нормальной ситуацией
 			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 				log.Print(err)
 			}
@@ -39,6 +42,8 @@ func Run(ctx context.Context, db *pgxpool.Pool, w *kafka.Writer) {
 func send(ctx context.Context, db *pgxpool.Pool, w *kafka.Writer) error {
 	var event models.ExplanationChanged
 
+	// выбираем самую раннюю публикацию,
+	// отправка которой ещё не была подтверждена
 	err := db.QueryRow(ctx, `
         SELECT task_id, version
         FROM explanations
@@ -51,23 +56,27 @@ func send(ctx context.Context, db *pgxpool.Pool, w *kafka.Writer) error {
 		return err
 	}
 
-	// пара задания и версии однозначно определяет событие
+	// пара идентификатора задания и версии однозначно определяет событие
 	event.EventID = fmt.Sprintf("%d:%d", event.TaskID, event.Version)
 
+	// преобразуем структуру события в JSON для передачи через Kafka
 	data, err := json.Marshal(event)
 	if err != nil {
 		return err
 	}
 
+	// отправляем сообщение в топик, указанный при создании Writer
 	err = w.WriteMessages(ctx, kafka.Message{
 		Value: data,
 	})
 
+	// при ошибке sent останется false,
+	// поэтому отправка повторится при следующей проверке
 	if err != nil {
 		return err
 	}
 
-	// отмечаем отправку только после подтверждения Kafka
+	// отмечаем успешную отправку только после подтверждения Kafka
 	_, err = db.Exec(ctx, `
         UPDATE explanations
         SET sent = true
